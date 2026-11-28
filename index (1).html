@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gram Urja Sahayak — Waste & Crop Residue Portal</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f4f8f4; color: #1f2937; }
+    header { background: #1b5e20; color: #fff; padding: 20px; text-align: center; }
+    header h1 { margin: 0; font-size: 24px; }
+    header p { margin: 6px 0 0; font-size: 14px; opacity: 0.9; }
+    .container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; color: #1b5e20; font-size: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .stat { background: #e8f5e9; padding: 16px; border-radius: 6px; text-align: center; }
+    .stat strong { display: block; font-size: 22px; color: #1b5e20; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    input, select, button { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+    button { background: #2e7d32; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { background: #1b5e20; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
+    th { background: #e8f5e9; color: #1b5e20; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Gram Urja Sahayak — Waste-to-Energy Tracker</h1>
+    <p>Village-level Household Garbage & Agricultural Crop Residue Management</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Village Energy & Waste Overview</h2>
+      <div class="grid">
+        <div class="stat"><strong id="totalGarbage">0 kg</strong>Household Wet Garbage</div>
+        <div class="stat"><strong id="totalResidue">0 kg</strong>Crop Residue Collected</div>
+        <div class="stat"><strong id="estBiogas">0 m³</strong>Estimated Biogas Output</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Log Daily Waste / Crop Residue Collection</h2>
+      <form id="wasteForm">
+        <input type="text" id="contributor" placeholder="Household / Farmer Name" required />
+        <select id="wasteType" required>
+          <option value="Household Garbage">Household Wet Garbage</option>
+          <option value="Crop Residue">Crop Residue / Husk</option>
+        </select>
+        <input type="number" id="weight" placeholder="Quantity (in kg)" min="1" required />
+        <button type="submit">+ Add Entry</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Collection Logs</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Household / Farmer</th>
+            <th>Waste Type</th>
+            <th>Quantity (kg)</th>
+          </tr>
+        </thead>
+        <tbody id="logTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let garbageSum = 0;
+    let residueSum = 0;
+
+    document.getElementById('wasteForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('contributor').value;
+      const type = document.getElementById('wasteType').value;
+      const qty = parseFloat(document.getElementById('weight').value);
+      const date = new Date().toLocaleDateString();
+
+      if (type === 'Household Garbage') {
+        garbageSum += qty;
+      } else {
+        residueSum += qty;
+      }
+
+      const biogas = ((garbageSum + residueSum) * 0.05).toFixed(1);
+
+      document.getElementById('totalGarbage').textContent = garbageSum + ' kg';
+      document.getElementById('totalResidue').textContent = residueSum + ' kg';
+      document.getElementById('estBiogas').textContent = biogas + ' m³';
+
+      const row = `<tr>
+        <td>${date}</td>
+        <td>${name}</td>
+        <td>${type}</td>
+        <td>${qty} kg</td>
+      </tr>`;
+      document.getElementById('logTable').insertAdjacentHTML('afterbegin', row);
+      this.reset();
+    });
+  </script>
+
+</body>
+</html>
